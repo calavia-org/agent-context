@@ -1,0 +1,5 @@
+{
+  "agents": [
+    { "name": "spec-driven", "description": "SPEC-driven development orchestrator" }
+  ]
+}
