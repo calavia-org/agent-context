@@ -1,5 +1,3 @@
-> **MANDATORY READ**: This repository is governed by [~/Development/Github/AGENTS.md](../AGENTS.md) (organization-wide rules). Per-repo rules below provide project-specific details but cannot override organization rules.
-
 # agent-context
 
 Tool-neutral, versioned content payload for org-wide agent configuration,

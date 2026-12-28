@@ -3,7 +3,7 @@
 This guide explains how to set up a **dedicated bot account per agent harness**
 and the human token used for review, so a single human can approve PRs without a
 second reviewer. This is the operational counterpart to the org-wide rule
-`~/Development/Github/AGENTS.md` §1.3 "Harness Bot Accounts (Mandatory)".
+`~/.config/calavia-org/AGENTS.md` §1.3 "Harness Bot Accounts (Mandatory)".
 
 ## Overview
 
