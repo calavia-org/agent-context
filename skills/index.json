@@ -1,6 +1,11 @@
 {
   "skills": [
     {
+      "name": "openscad-design",
+      "description": "Design and verify parametric OpenSCAD parts for FDM 3D printing (Ender 3 V3 Plus)",
+      "files": ["SKILL.md"]
+    },
+    {
       "name": "spec-driven",
       "description": "SPEC-driven development workflow",
       "files": ["SKILL.md"]

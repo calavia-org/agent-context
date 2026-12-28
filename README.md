@@ -33,7 +33,7 @@ content that is common across tools:
 |------|--------|---------|
 | `context/` | local OpenCode context tree (Copilot-cleaned) | Context knowledge base |
 | `commands/` | `opencode-hub/.opencode/command/` + `opencode-hub/commands/` | Slash commands + index |
-| `skills/` | `opencode-hub/skills/` | Skill bundles + index |
+| `skills/` | `opencode-hub/skills/` + personal skill dirs (e.g. `openscad-design`) | Skill bundles + index |
 | `agents/` | `opencode-hub/agents/` | Agent definitions + index |
 | `docs/` | `opencode-hub/docs/` + hub root | Workflow and SPEC docs |
 | `.pre-commit-config.yaml` | `org-standards` | Canonical org pre-commit template |
