@@ -1,70 +1,62 @@
-# Harness Bot Accounts & Token Separation
+# Bot Account & Token Separation
 
-This guide explains how to set up a **dedicated bot account per agent harness**
-and the human token used for review, so a single human can approve PRs without a
-second reviewer. This is the operational counterpart to the org-wide rule
-`~/.config/calavia-org/AGENTS.md` §1.3 "Harness Bot Accounts (Mandatory)".
+This guide explains how a **single shared bot account** and a human token are
+used together so one human can approve PRs without a second reviewer. This is the
+operational counterpart to the org-wide rule `~/.config/calavia-org/AGENTS.md`
+§1.3 "Harness Bot Accounts (Mandatory)".
 
 ## Overview
 
-The system uses **one bot account per harness** plus **one human account**:
+The system uses **one shared bot account** (reused across every harness) plus
+**one human account**:
 
 | Token | Account | Purpose | Can Commit/Push | Can Approve | Can Merge |
 |-------|---------|---------|------------------|-------------|-----------|
-| Bot token (per harness) | `<tool>-bot` | MCP API calls (issues, PRs) | ✅ Yes (SSH) | ❌ No | ❌ No |
-| Bot SSH key (per harness) | `<tool>-bot` | Git operations (branch, commit, push) | ✅ Yes | ❌ No | ❌ No |
+| Bot token | `opencode-bot-calavia-org` | MCP API calls (issues, PRs) | ✅ Yes (SSH) | ❌ No | ❌ No |
+| Bot SSH key | `opencode-bot-calavia-org` | Git operations (branch, commit, push) | ✅ Yes | ❌ No | ❌ No |
 | Human token | personal account | Reviews + approvals | ❌ No | ✅ Yes | ✅ Yes |
 
-## Per-Harness Bot Matrix
-
-Each harness gets its **own** bot account, PAT, and SSH key. Never share one bot
-account across harnesses.
-
-| Harness | Bot account | Token env var | SSH key path |
-|---------|-------------|---------------|--------------|
-| OpenCode | `opencode-bot` | `OPENCODE_BOT_TOKEN` | `~/.ssh/opencode_bot` |
-| Codex | `codex-bot` | `CODEX_BOT_TOKEN` | `~/.ssh/codex_bot` |
-| Claude Code | `claude-code-bot` | `CLAUDE_CODE_BOT_TOKEN` | `~/.ssh/claude_code_bot` |
-| Senpi | `senpi-bot` | `SENPI_BOT_TOKEN` | `~/.ssh/senpi_bot` |
+One bot account covers **all harnesses** (OpenCode, Codex, Claude Code, Senpi,
+and anything future) — no per-harness bot matrix. Reusing one account means a
+single PAT, a single SSH key, and a single revoke point.
 
 ## Why Bot + Human Separation?
 
-1. **Security**: Each bot has limited permissions (no approval rights)
+1. **Security**: Bot has limited permissions (no approval rights)
 2. **No second reviewer**: The bot authors work, so the human's approval alone
    satisfies branch protection's "minimum 1 approval" — no other human needed
 3. **Audit Trail**: Human actions clearly attributed (reviews, approvals)
-4. **Attribution**: Work is attributed to the harness that did it
-5. **Revocability**: A compromised harness can be revoked without affecting others
+4. **Attribution**: Work is attributed to automation, not a person
+5. **Revocability**: Rotating one bot credential secures every harness at once
 
 ---
 
-## Bot Account Setup (repeat per harness)
+## Bot Account Setup (once)
 
-### Step 1: Create GitHub Account + SSH Key
+### Step 1: GitHub Account + SSH Key
 
-1. Go to [github.com/signup](https://github.com/signup)
-2. Create account (e.g., `opencode-bot`)
-3. Add to your organization with **Write** access (never admin)
-4. **Generate SSH key for bot**:
+1. Create the bot account (e.g. `opencode-bot-calavia-org`)
+2. Add to the org with **Write** access (set the org base permission to `write`,
+   or grant the account `push` on each repo — never admin)
+3. Generate an SSH key for the bot:
    ```bash
-   ssh-keygen -t ed25519 -C "opencode-bot@github.com" -f ~/.ssh/opencode_bot
+   ssh-keygen -t ed25519 -C "opencode-bot-calavia-org@github.com" -f ~/.ssh/opencode_bot
    ```
-5. Add public key to bot's GitHub account: Settings → SSH and GPG keys → New SSH key
+4. Add the public key to the bot's GitHub account *(Settings → SSH and GPG keys)*
 
 ### Step 2: Generate Fine-Grained PAT
 
-1. Go to **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens**
-2. Click **Generate new token**
-3. Configure:
+1. Log in **as the bot** → **Settings** → **Developer settings** → **Fine-grained tokens**
+2. Configure:
 
 | Setting | Value |
 |----------|-------|
 | Token name | `opencode-bot` |
 | Expiration | 1 year |
-| Resource owner | Your organization |
+| Resource owner | `calavia-org` |
 | Repository access | All repositories |
 
-4. Set permissions:
+3. Permissions:
 
 | Permission | Access |
 |------------|--------|
@@ -74,108 +66,46 @@ account across harnesses.
 | Commit statuses | Read and write |
 | Workflows | Read and write |
 
-### Step 3: Add to Environment
+### Step 3: Git identity + SSH host alias
 
-```bash
-# Bot token (MCP API calls)
-echo 'export OPENCODE_BOT_TOKEN="ghp_xxxxxxxxxxxx"' >> ~/.zshrc
+The `git` role in `calavia-org/ansible-collection-setup` deploys this
+reproducibly. Enable it with:
 
-# Bot SSH key (git operations)
-echo 'export GIT_SSH_COMMAND="ssh -i ~/.ssh/opencode_bot"' >> ~/.zshrc
-
-# Reload
-source ~/.zshrc
+```yaml
+- role: calaviaorg.setup.git
+  git_bot_enable: true
+  git_bot_name: opencode-bot-calavia-org
+  git_bot_email: 279512509+opencode-bot-calavia-org@users.noreply.github.com
+  git_bot_ssh_identityfile: '~/.ssh/opencode_bot'
 ```
 
-Or add as GitHub Secrets:
-- `OPENCODE_BOT_TOKEN` (for MCP)
-- `SSH_PRIVATE_KEY_BOT` (for git operations in Actions)
+This adds a conditional include so repos under `~/Development/Github/` commit as
+the bot (the human's identity is used everywhere else), and a `Host
+github.com-bot` ssh alias so pushes use the bot key.
+
+No manual `GIT_SSH_COMMAND` or per-harness env vars are needed.
 
 ---
 
 ## Human Token Setup
 
-### Step 1: Use Your Personal Token
-
 Your personal GitHub token has full permissions (reviews + approvals). **Never**
 use it to author commits or push — that is what forces a second reviewer.
 
-If you don't have one:
 1. Go to **Settings** → **Developer settings** → **Personal access tokens** → **Tokens (classic)**
-2. Click **Generate new token**
-3. Select scopes:
-   - `repo` (Full control of private repositories)
-   - `read:org` (Read org and team membership)
-
-### Step 2: Add to Environment
+2. Select scopes: `repo`, `read:org`
+3. Export it:
 
 ```bash
-# Human token (MCP reviews + approvals)
 echo 'export HUMAN_TOKEN="ghp_xxxxxxxxxxxx"' >> ~/.zshrc
-
-# Reload
-source ~/.zshrc
-```
-
-Or add as GitHub Secret:
-- Add `HUMAN_TOKEN` to repository secrets
-
----
-
-## Alternative: Use Classic Token (Recommended)
-
-If Fine-Grained tokens cause issues, use a **Classic token** instead:
-
-1. Go to **Settings** → **Developer settings** → **Personal access tokens** → **Tokens (classic)**
-2. Click **Generate new token**
-3. Select scopes:
-   - `repo` (Full control of private repositories)
-   - `read:org` (Read org and team membership) ← Required for gh CLI
-
-### Using Tokens with GitHub CLI
-
-```bash
-# Using bot token (requires read:org in Classic token)
-export GITHUB_TOKEN="$OPENCODE_BOT_TOKEN"
-
-# Using human token (has full permissions)
-export GITHUB_TOKEN="$HUMAN_TOKEN"
-
-# Verify
-gh auth status
-```
-
-> **Note:** If you get `error validating token: missing required scope 'read:org'`, use your HUMAN_TOKEN instead of the Fine-Grained bot token.
-
-### Verify Bot Token
-
-```bash
-# Test bot token can create issues
-curl -X POST -H "Authorization: token $OPENCODE_BOT_TOKEN" \
-  -H "Accept: application/vnd.github.v3+json" \
-  https://api.github.com/repos/calavia-org/<repo>/issues \
-  -d '{"title":"Test issue","body":"Testing bot token"}'
-```
-
-### Verify Human Token
-
-```bash
-# Test human token can approve PRs
-curl -H "Authorization: token $HUMAN_TOKEN" \
-  -H "Accept: application/vnd.github.v3+json" \
-  https://api.github.com/user
 ```
 
 ---
 
 ## MCP Configuration
 
-### GitHub MCP Server
-
-The system uses GitHub's official MCP server at `https://api.githubcopilot.com/mcp/` for all GitHub actions.
-
-Each harness points its own bot token at the MCP server; the human uses their
-own token for review/approve tools.
+The GitHub MCP server uses the bot token for authoring actions and the human
+token for review/approve actions. One configuration serves every harness:
 
 ```json
 {
@@ -196,19 +126,6 @@ own token for review/approve tools.
 }
 ```
 
-For another harness, substitute its own bot token env var (e.g. `CODEX_BOT_TOKEN`).
-
-### Testing MCP Connection
-
-```bash
-# Test GitHub MCP with bot token
-curl -s -X POST https://api.githubcopilot.com/mcp/ \
-  -H "Authorization: Bearer $OPENCODE_BOT_TOKEN" \
-  -H "Content-Type: application/json" \
-  -H "Accept: text/event-stream, application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
-```
-
 ### Available MCP Tools
 
 | Tool | Used By | Purpose |
@@ -224,14 +141,8 @@ curl -s -X POST https://api.githubcopilot.com/mcp/ \
 ## Environment Variables Summary
 
 ```bash
-# Per-harness bot tokens (MCP API calls: issues, PRs)
+# Bot token (MCP API calls: issues, PRs) — shared across all harnesses
 export OPENCODE_BOT_TOKEN="ghp_..."
-export CODEX_BOT_TOKEN="ghp_..."
-export CLAUDE_CODE_BOT_TOKEN="ghp_..."
-export SENPI_BOT_TOKEN="ghp_..."
-
-# Per-harness SSH keys (git operations: branch, commit, push)
-export GIT_SSH_COMMAND="ssh -i ~/.ssh/<tool>_bot"
 
 # Human token (MCP reviews + approvals)
 export HUMAN_TOKEN="ghp_..."
@@ -241,7 +152,7 @@ export CONTEXT7_API_KEY="ctx7_..."     # Library docs (optional)
 ```
 
 **Who does what**:
-- **Bot** (per harness): Commits/pushes via SSH → Creates PRs via MCP
+- **Bot**: Commits/pushes via SSH → Creates PRs via MCP
 - **Human**: Reviews via MCP → Approves/merges via MCP
 
 ---
@@ -262,7 +173,7 @@ export CONTEXT7_API_KEY="ctx7_..."     # Library docs (optional)
 1. **Never commit tokens** - Use environment variables or secrets
 2. **Rotate tokens** - Set expiration dates
 3. **Use minimal permissions** - Only what's needed
-4. **One bot per harness** - Never share a bot account across harnesses
+4. **One shared bot** - A single revoke point across every harness
 5. **Audit regularly** - Review token usage
 
 ---
