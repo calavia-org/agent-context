@@ -85,6 +85,11 @@ github.com-bot` ssh alias so pushes use the bot key.
 
 No manual `GIT_SSH_COMMAND` or per-harness env vars are needed.
 
+> **Important**: GitHub interaction is done through the **GitHub MCP server**,
+> never the `gh` CLI. `gh` is denied by the OpenCode permission config. The MCP
+> servers `github_bot` (authoring) and `github_human` (review/approve/merge) are
+> declared in `~/.config/opencode/opencode.json`.
+
 ---
 
 ## Human Token Setup
