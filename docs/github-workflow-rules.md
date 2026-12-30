@@ -42,13 +42,22 @@ approval" without a second human.
 
 ## Commands (the operative form)
 
-These rules are exercised through commands, not remembered prose:
+Each protocol step has a specific, concise command. Use the command, not ad-hoc
+tool calls:
 
-- `/commit` — stage, run pre-commit, and commit as the bot (conventional
-  message). Does **not** push by itself.
-- `/push` — push the current branch over SSH with the bot key.
-- issue/PR/review/merge — invoked through the `github_bot` / `github_human` MCP
-  tools, not a command.
+| Command | Protocol | Does |
+|---------|----------|------|
+| `/issue` | MCP `github_bot` | create the spec as a GitHub issue |
+| `/commit` | git | ensure pre-commit hook installed, commit as bot (no push) |
+| `/push` | git over SSH | push the branch with the bot key |
+| `/pr` | MCP `github_bot` | create the PR, linked `Closes #<n>` |
+| (human) | MCP `github_human` | review, approve, merge |
+
+- `/commit` **ensures** the pre-commit hook is installed (`pre-commit install`)
+  but does **not** run it manually — git runs it automatically on commit.
+- `/commit` does **not** push; `/push` is a separate step because push is
+  git-over-SSH while commit is a local git operation.
+- Issue/PR are MCP; commit/push are git. Never cross the channels.
 
 See `tokens.md` for credential setup; the `git` role in
 `calavia-org/ansible-collection-setup` wires the bot identity + SSH alias.
