@@ -1,5 +1,8 @@
 {
   "commands": [
-    { "name": "spec", "description": "Create and manage specifications" }
+    { "name": "clean", "description": "Clean code via Prettier, Import Sorter, ESLint, and TypeScript Compiler" },
+    { "name": "commit", "description": "Create well-formatted commits with conventional commit messages" },
+    { "name": "optimize", "description": "Analyze and optimize code for performance, security, and potential issues" },
+    { "name": "test", "description": "Run the complete testing pipeline" }
   ]
 }

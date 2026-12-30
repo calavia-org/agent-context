@@ -185,5 +185,4 @@ export CONTEXT7_API_KEY="ctx7_..."     # Library docs (optional)
 
 ## Related
 
-- [SPEC Process](./SPEC-process.md)
-- [Workflows & Diagrams](./workflows.md)
+- [GitHub Workflow Rules](./github-workflow-rules.md)

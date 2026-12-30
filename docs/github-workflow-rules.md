@@ -1,137 +1,54 @@
 # GitHub Workflow Rules
 
-Fine-grained rules governing all GitHub interactions by agents and skills in this repository.
+How agent work moves from idea to merged PR in `calavia-org`, using GitHub
+issues as the spec and OMO as the orchestrator.
 
-## Core Principles
+## The model
 
-All GitHub API interactions MUST use MCP tools. Direct API calls via GH CLI or curl are forbidden.
+1. **SPEC lives in the issue.** A GitHub issue's title + body *is* the spec.
+   Nothing is stored as a repo file or a "SPEC context" entry.
+2. **One PR per issue.** The PR that implements the work links the issue with
+   `Closes #<n>` in its description, so merge auto-closes the issue.
+3. **Planning is delegated to OMO.** Use `ulw-plan` (Prometheus) to produce a
+   decision-complete plan under `.omo/plans/` before implementation. Do not
+   re-implement a custom spec/skill for this.
 
----
+## Two channels, never mixed
 
-## Rule 1: Communication Method
+GitHub operations split by capability into exactly two channels:
 
-**All GitHub API interactions MUST use MCP tools.**
+| Operation | Channel | Why |
+|-----------|---------|-----|
+| Create issue (the spec) | **MCP** `github_bot` | GitHub API |
+| Create PR, link `Closes #n` | **MCP** `github_bot` | GitHub API |
+| Review, approve, merge | **MCP** `github_human` | Human, least privilege |
+| Branch, commit, push | **git over SSH** | MCP has no git tools |
 
-| Allowed | Forbidden |
-|---------|----------|
-| github-mcp | `gh` CLI for API calls |
-| Other MCP tools | `curl/wget` to api.github.com |
+**MCP has no git tools.** Branching, committing, and pushing are git
+operations, performed over SSH with the bot key — never `gh`, never MCP.
 
-### Rationale
-- MCP provides consistent interface
-- Better error handling and retry logic
-- Easier debugging and logging
+**`gh` is forbidden entirely.** Every GitHub-API action goes through MCP. The
+OpenCode permission config denies `gh` (`permission.bash["gh *"] = "deny"`).
 
----
+## Token separation
 
-## Rule 2: Token Separation
+| Token | Used for |
+|-------|----------|
+| `OPENCODE_BOT_TOKEN` (bot) | authoring: create issue, create PR, push |
+| `HUMAN_TOKEN` (you) | review, approve, merge |
 
-| Token | Usage |
-|-------|-------|
-| `OPENCODE_BOT_TOKEN` | Commits, PR creation, PR merge |
-| `HUMAN_TOKEN` | Issue creation, PR reviews, comments |
+Bot author → human approve is what satisfies branch protection's "minimum 1
+approval" without a second human.
 
-### Rationale
-- Principle of least privilege
-- Security through separation
-- Audit trail clarity
+## Commands (the operative form)
 
----
+These rules are exercised through commands, not remembered prose:
 
-## Rule 3: Error Handling
+- `/commit` — stage, run pre-commit, and commit as the bot (conventional
+  message). Does **not** push by itself.
+- `/push` — push the current branch over SSH with the bot key.
+- issue/PR/review/merge — invoked through the `github_bot` / `github_human` MCP
+  tools, not a command.
 
-**On MCP failure: STOP execution, do NOT fallback to forbidden methods.**
-
-```
-try:
-    result = mcp_github.create_pull_request(...)
-except MCPError as e:
-    print(f"MCP failed: {e}")
-    sys.exit(1)  # STOP - do not use gh CLI fallback
-```
-
-### Rationale
-- Fail fast prevents data corruption
-- Consistent error handling
-- Clear problem reporting
-
----
-
-## Rule 4: PR Review Workflow
-
-**After PR is created, wait for human review and CI status checks.**
-
-1. Create PR with `OPENCODE_BOT_TOKEN`
-2. Wait for human review comments and CI status checks
-3. If clear mistake → fix automatically
-4. If doubt → ask for clarification in comment
-
-### Don't
-- Do NOT use `gh pr comment` as fallback
-- Do NOT create manual commits to "help"
-
----
-
-## Validation
-
-To check codebase for forbidden patterns:
-
-```bash
-# Check for gh CLI usage
-rg '\bgh\s+(issue|pr|api)' --type py
-
-# Check for curl to GitHub API
-rg 'curl.*api\.github\.com' --type py
-
-# Check for prohibited patterns in scripts
-rg '(gh|curl|wget).*(github|api)' scripts/
-```
-
----
-
-## Forbidden Patterns
-
-```python
-# WRONG - using gh CLI
-os.system("gh pr create ...")
-
-# WRONG - using curl
-subprocess.run(["curl", "-H", f"Authorization: token {token}", ...])
-
-# WRONG - direct API
-requests.get("https://api.github.com/repos/...")
-
-
-# CORRECT - using MCP
-from github_mcp import GitHubClient
-gh = GitHubClient(token=os.environ['OPENCODE_BOT_TOKEN'])
-gh.create_pull_request(...)
-```
-
----
-
-## GitHub Actions
-
-When running in GitHub Actions, use appropriate tokens:
-
-```yaml
-- name: Create PR
-  env:
-    BOT_TOKEN: ${{ secrets.OPENCODE_BOT_TOKEN }}
-  run: |
-    # Use MCP, not gh CLI
-    python scripts/create_pr.py
-```
-
----
-
-## Exceptions
-
-Any exceptions to these rules require:
-1. Explicit approval in SPEC
-2. Documented rationale
-3. Security review
-
----
-
-*Enforced by: SPEC #031 - GitHub Workflow Fine Grained*
+See `tokens.md` for credential setup; the `git` role in
+`calavia-org/ansible-collection-setup` wires the bot identity + SSH alias.

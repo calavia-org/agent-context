@@ -9,15 +9,13 @@ single source that the `calaviaorg.setup` `omo` Ansible role consumes to
 provision OpenCode, Codex, Claude Code, and Senpi harnesses from one
 repository.
 
-This repository is **not** an OpenCode remote-config hub. It carries only the
-content that is common across tools:
+It carries only org-owned, harness-neutral content:
 
-- `context/` — the knowledge base (navigation, core, development, UI,
-  project intelligence, and openagents-repo guidance).
-- `commands/` — reusable slash-command definitions and their index.
-- `skills/` — skill bundles (`SKILL.md` + metadata).
-- `agents/` — agent definitions and their index.
-- `docs/` — workflow, setup, and SPEC-process documentation.
+- `skills/` — skill bundles (`SKILL.md` + metadata), e.g. `openscad-design`.
+- `commands/` — reusable slash-command definitions + index.
+- `agents/` — org-owned agent definitions + index (currently empty; OMO ships
+  the built-in agents).
+- `docs/` — workflow rules, token setup, and setup guidance.
 
 ## What lives elsewhere
 
@@ -25,18 +23,20 @@ content that is common across tools:
   is templated by the `omo` Ansible role in `ansible-collection-setup`, not
   stored here.
 - **Secrets** (`.env`, auth tokens, GitHub credentials) stay per-harness and
-  are never committed to this repository.
+  are never committed.
+- **SPECs** live in **GitHub issues**, not in this repository. See
+  `docs/github-workflow-rules.md`.
+- **Planning** is OMO's job (`ulw-plan`), not a custom spec skill.
 
 ## Layout
 
-| Path | Source | Purpose |
-|------|--------|---------|
-| `context/` | local OpenCode context tree (Copilot-cleaned) | Context knowledge base |
-| `commands/` | `opencode-hub/.opencode/command/` + `opencode-hub/commands/` | Slash commands + index |
-| `skills/` | `opencode-hub/skills/` + personal skill dirs (e.g. `openscad-design`) | Skill bundles + index |
-| `agents/` | `opencode-hub/agents/` | Agent definitions + index |
-| `docs/` | `opencode-hub/docs/` + hub root | Workflow and SPEC docs |
-| `.pre-commit-config.yaml` | `org-standards` | Canonical org pre-commit template |
+| Path | Purpose |
+|------|---------|
+| `skills/` | Org skill bundles (`openscad-design`) |
+| `commands/` | Slash commands (`clean`, `commit`, `optimize`, `test`) |
+| `agents/` | Org agent definitions (empty by default) |
+| `docs/` | Workflow rules (`github-workflow-rules.md`), token setup (`tokens.md`) |
+| `.pre-commit-config.yaml` | Canonical org pre-commit template |
 
 ## Development
 
