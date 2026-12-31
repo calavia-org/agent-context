@@ -1,11 +1,20 @@
 {
   "commands": [
-    { "name": "clean", "description": "Clean code via Prettier, Import Sorter, ESLint, and TypeScript Compiler" },
-    { "name": "commit", "description": "Commit as the bot (conventional message), ensuring pre-commit hook is installed" },
-    { "name": "push", "description": "Push the branch over SSH with the bot key" },
-    { "name": "issue", "description": "Create the spec as a GitHub issue via MCP github_bot" },
-    { "name": "pr", "description": "Create a PR linked Closes #n via MCP github_bot" },
-    { "name": "optimize", "description": "Analyze and optimize code for performance, security, and potential issues" },
-    { "name": "test", "description": "Run the complete testing pipeline" }
+    {
+      "name": "commit",
+      "description": "Commit as the bot (conventional message), ensuring pre-commit hook is installed"
+    },
+    {
+      "name": "push",
+      "description": "Push the branch over SSH with the bot key"
+    },
+    {
+      "name": "issue",
+      "description": "Create the spec as a GitHub issue via MCP github_bot"
+    },
+    {
+      "name": "pr",
+      "description": "Create a PR linked Closes #n via MCP github_bot"
+    }
   ]
 }

@@ -1,23 +1,19 @@
 # agent-context
 
-Tool-neutral, versioned content payload for org-wide agent configuration,
-consumed by the `calaviaorg.setup` `omo` Ansible role.
+This repository is the tool-neutral, versioned content payload for org-wide
+agent configuration.
 
-## Project-specific rules
+It holds only org-owned, harness-neutral content that can be shared across
+OpenCode, Codex, Claude Code, and Senpi:
 
-- **Content only, no config or secrets.** This repository holds shared content
-  (`skills/`, `commands/`, `agents/`, `docs/`). Machine-local configuration
-  belongs in the `omo` Ansible role; secrets stay per-harness and are never
-  committed.
-- **SPECs live in GitHub issues**, not in this repo. Planning is OMO's job
-  (`ulw-plan`). See `docs/github-workflow-rules.md`.
-- **Do not add machine-specific paths.** Paths, harness wiring, and agent
-  defaults are templated in Ansible, not hardcoded here.
-- **Not a remote-config hub.** Do not add OpenCode-only remote-config files
-  (`.well-known/`, `vercel.json`, `index.html`, `api/`, `themes/`, or
-  `.opencode/config/`), and do not set a `defaultAgent`.
-- **Pre-commit** uses the canonical org template at `.pre-commit-config.yaml`.
+- `skills/` for skill bundles
+- `commands/` for reusable command definitions
+- `agents/` for org-owned agent definitions (if/when we add them)
 
-## Structure
+Machine-local configuration (paths, env, per-harness wiring, agent defaults) is
+owned by the `omo` role in `ansible-collection-setup`. Secrets (`.env`, tokens)
+and SPECs (GitHub issues, not files) stay out of this repository. Planning is
+delegated to OMO (`ulw-plan`).
 
-See `README.md` for the full layout.
+Follow the organization-wide rules in the parent `AGENTS.md` (PR-only workflow,
+conventional commits, pre-commit, squash merge).

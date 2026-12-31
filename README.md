@@ -15,7 +15,6 @@ It carries only org-owned, harness-neutral content:
 - `commands/` — reusable slash-command definitions + index.
 - `agents/` — org-owned agent definitions + index (currently empty; OMO ships
   the built-in agents).
-- `docs/` — workflow rules and token/setup guidance.
 
 ## What lives elsewhere
 
@@ -25,7 +24,7 @@ It carries only org-owned, harness-neutral content:
 - **Secrets** (`.env`, auth tokens, GitHub credentials) stay per-harness and
   are never committed.
 - **SPECs** live in **GitHub issues**, not in this repository. See
-  `skills/github-workflow/SKILL.md` and `docs/github-workflow-rules.md`.
+  `skills/github-workflow/SKILL.md`.
 - **Planning** is OMO's job (`ulw-plan`).
 
 ## Layout
@@ -33,9 +32,8 @@ It carries only org-owned, harness-neutral content:
 | Path | Purpose |
 |---|---|
 | `skills/` | Org skill bundles (`github-workflow`, `openscad-design`) |
-| `commands/` | Slash commands (`issue`, `commit`, `push`, `pr`, `clean`, `optimize`, `test`) |
+| `commands/` | Slash commands (`issue`, `commit`, `push`, `pr`) |
 | `agents/` | Org agent definitions (empty by default) |
-| `docs/` | Workflow rules (`github-workflow-rules.md`), token setup (`tokens.md`) |
 | `.pre-commit-config.yaml` | Canonical org pre-commit template |
 
 ## Development
