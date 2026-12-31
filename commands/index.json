@@ -1,0 +1,20 @@
+{
+  "commands": [
+    {
+      "name": "commit",
+      "description": "Commit as the bot (conventional message), ensuring pre-commit hook is installed"
+    },
+    {
+      "name": "push",
+      "description": "Push the branch over SSH with the bot key"
+    },
+    {
+      "name": "issue",
+      "description": "Create the spec as a GitHub issue via MCP github_bot"
+    },
+    {
+      "name": "pr",
+      "description": "Create a PR linked Closes #n via MCP github_bot"
+    }
+  ]
+}
