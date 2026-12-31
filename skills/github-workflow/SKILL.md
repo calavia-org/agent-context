@@ -37,11 +37,22 @@ Bot authors; human approves/merges. Never author commits/pushes with the human i
 
 | Command | Channel | Purpose |
 |---|---|---|
-| `/issue` | MCP `github_bot` | create the spec issue using `templates/issue-spec.md` |
+| `/issue` | MCP `github_bot` | create the spec issue using `templates/issue-spec.md` and set required metadata |
 | `/commit` | git | ensure pre-commit hook installed; commit as bot (no push) |
 | `/push` | git over SSH | push branch with bot key |
-| `/pr` | MCP `github_bot` | create PR using `templates/pull-request.md`, linked with `Closes #n` |
+| `/pr` | MCP `github_bot` | create PR using `templates/pull-request.md`, linked with `Closes #n`, and set required metadata |
 | (human) | MCP `github_human` | review, approve, merge |
+
+## Metadata (required)
+
+| Item | Issue | PR | Default / rule |
+|---|---|---|---|
+| Org Project | required | required | `calavia-org` project 1 (`https://github.com/orgs/calavia-org/projects/1`, owner `calavia-org`, number `1`) |
+| Type | required | n/a | Depends on request: `Feature` / `Bug` / `Task` |
+| Labels | required | required | Depends on request (pick fitting repo labels) |
+| Assignee | required | required | Default `jcalavia` unless told otherwise |
+
+Apply via MCP `github_bot`: set type/labels/assignees on create/edit, then add the item to the org project (project item-add). If the project add fails due token scope/permission, report the error explicitly (do not silently skip).
 
 ## Rules
 
