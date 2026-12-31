@@ -1,6 +1,6 @@
 ---
 name: github-workflow
-description: GitHub workflow for calavia-org. Use when creating issues, commits, pushes, or PRs; enforces MCP-vs-git channel split, bot/human token separation, and the /issue /commit /push /pr command flow.
+description: GitHub workflow for calavia-org. Use whenever the user asks to develop, implement, add, create, fix, or change a feature, bug, skill, command, or agent, and when creating issues, commits, pushes, or PRs. Enforces the spec-issue-first flow (no implementation before issue/PR linkage), MCP-vs-git channel split, bot/human token separation, and the /issue /commit /push /pr command flow.
 ---
 
 # GitHub Workflow
