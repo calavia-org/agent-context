@@ -1,9 +1,20 @@
 {
   "skills": [
     {
+      "name": "github-workflow",
+      "description": "GitHub workflow for calavia-org (issue/commit/push/pr via MCP+git channels)",
+      "files": [
+        "SKILL.md",
+        "templates/issue-spec.md",
+        "templates/pull-request.md"
+      ]
+    },
+    {
       "name": "openscad-design",
       "description": "Design and verify parametric OpenSCAD parts for FDM 3D printing (Ender 3 V3 Plus)",
-      "files": ["SKILL.md"]
+      "files": [
+        "SKILL.md"
+      ]
     }
   ]
 }

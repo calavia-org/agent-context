@@ -4,22 +4,18 @@ description: Create a pull request linked to an issue (Closes #n) via MCP github
 
 # PR Command
 
-Create a pull request that implements an issue and links it with `Closes #<n>`,
-so merging auto-closes the issue (the spec).
+Create a pull request that implements one issue. Use the `github-workflow` skill.
 
 ## Workflow
 
-1. Confirm the issue number this PR implements (ask the user if not provided).
-2. Confirm the branch is pushed (run `/push` first if not — git over SSH).
-3. Create the PR using the **`github_bot` MCP server** (`create_pull_request`):
-   - base `main`, head the current branch
-   - title in conventional-commit format: `type(scope): description`
-   - body includes `Closes #<n>` so merge closes the issue
-4. Report the PR number and URL.
+1. Confirm the issue number (ask if missing) and the target repo.
+2. Confirm the branch is pushed (`/push` first; git over SSH). Do not push here.
+3. Draft the PR using `skills/github-workflow/templates/pull-request.md`. Title = conventional commit (`type(scope): description`). Body must include `Closes #<n>`.
+4. Create the PR with **MCP `github_bot`** (`create_pull_request`), base `main`, head current branch.
+5. Report the PR number and URL.
 
 ## Rules
 
-- MCP only for the PR creation. Never use `gh` or `curl`.
-- One PR per issue. Do not bundle unrelated issues into one PR.
-- The human reviews/approves/merges via `github_human` MCP — the bot does not
-  merge.
+- MCP only. Never use `gh` or `curl`.
+- One PR per issue. Do not bundle unrelated issues.
+- Bot authors the PR; human reviews/approves/merges via `github_human` MCP.
