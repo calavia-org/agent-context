@@ -15,6 +15,13 @@
       "files": [
         "SKILL.md"
       ]
+    },
+    {
+      "name": "dependency-manager",
+      "description": "Manage project dependencies with mise (LTS toolchain, isolated envs, vuln review/fixes, mise.toml)",
+      "files": [
+        "SKILL.md"
+      ]
     }
   ]
 }
