@@ -36,6 +36,17 @@ It carries only org-owned, harness-neutral content:
 | `agents/` | Org agent definitions (empty by default) |
 | `.pre-commit-config.yaml` | Canonical org pre-commit template |
 
+## Usage
+
+- The `github-workflow` skill is the canonical GitHub flow. Use the commands, not ad-hoc tool calls:
+  `/issue` (MCP `github_bot`, drafts from `skills/github-workflow/templates/issue-spec.md`) ->
+  work on a branch -> `/commit` (git, bot identity, pre-commit hook) -> `/push` (git over SSH) ->
+  `/pr` (MCP `github_bot`, drafts from `skills/github-workflow/templates/pull-request.md`, includes `Closes #<n>`).
+  Human reviews/approves/merges via `github_human` MCP. `gh` is forbidden.
+- Add a skill: create `skills/<name>/SKILL.md` (frontmatter: `name`, `description` with trigger) plus any supporting files (e.g. `templates/`), then register it in `skills/index.json`.
+- Add a command: create `commands/<name>.md` (frontmatter: `description`) that points to the skill it uses, then register it in `commands/index.json`.
+- Keep payload tool-neutral and free of machine-specific paths/secrets. Only `skills/`, `commands/`, `agents/` are fanned out by the ansible `omo` role.
+
 ## Development
 
 - Pre-commit is enforced via the canonical org template.
